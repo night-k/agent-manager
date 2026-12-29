@@ -80,6 +80,11 @@ main {
   border-radius: var(--nv-r-sm);
   padding: 6px 10px;
 }
+.project-hint {
+  color: var(--nv-ink-2);
+  background: var(--nv-glass);
+  border-color: rgba(255, 255, 255, .85);
+}
 
 /* ── 玻璃面板 ─────────────────────────── */
 .panel {

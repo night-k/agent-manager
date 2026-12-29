@@ -2,6 +2,8 @@
 
 目标：同一套面板在 Windows 上读取**这台电脑自己的** AI 额度。下面是实现约定。当前发布环境是 macOS，Windows 路径已按公开资料和本机接口写法接入，但还没有在 Windows 实机跑通。
 
+本项目主要提供前端和思路。Windows 上也不要假设一定有 CC Switch。本地 AI 要先按这台 Windows 电脑自测，再按实际软件或登录方式补读取。完整顺序见 [SOURCES.md](SOURCES.md)。
+
 ## 启动
 
 1. 安装 Python 3.10 或更高版本，并确保 `py -3` 或 `python` 可用。
@@ -21,7 +23,10 @@ py -3 app.py
 | 用途 | macOS | Windows |
 | --- | --- | --- |
 | CC Switch 数据库 | `~/.cc-switch/cc-switch.db` | `%USERPROFILE%\.cc-switch\cc-switch.db` |
+| Claude Code 配置 | `~/.claude/settings.json` | `%USERPROFILE%\.claude\settings.json` |
+| Claude Code Router | `~/.claude-code-router/config.json` | `%USERPROFILE%\.claude-code-router\config.json` |
 | Codex 登录 | `~/.codex/auth.json` | `%USERPROFILE%\.codex\auth.json` |
+| Codex 配置 | `~/.codex/config.toml` | `%USERPROFILE%\.codex\config.toml` |
 | Cursor 状态库 | `~/Library/Application Support/Cursor/User/globalStorage/state.vscdb` | `%APPDATA%\Cursor\User\globalStorage\state.vscdb` |
 | Chrome 用户目录 | `~/Library/Application Support/Google/Chrome` | `%LOCALAPPDATA%\Google\Chrome\User Data` |
 | Edge 用户目录 | `~/Library/Application Support/Microsoft Edge` | `%LOCALAPPDATA%\Microsoft\Edge\User Data` |
@@ -32,7 +37,7 @@ py -3 app.py
 
 ### GLM / Kimi / MiniMax
 
-继续只读 CC Switch 数据库里的供应商配置，再用各自官方用量接口查询。Windows 与 macOS 相同。
+先找本机密钥，再用各自官方用量接口查询。Windows 与 macOS 相同，读取顺序见 [SOURCES.md](SOURCES.md)。没有 CC Switch 时，继续读 Claude Code、Claude Desktop、Codex 配置或环境变量。
 
 ### GPT
 
@@ -76,7 +81,9 @@ Windows 不读 Safari。读取 Chrome / Edge / Brave：
 在 Windows 实机上逐项记录通过或失败，不要编造结果：
 
 - `py -3 scripts/doctor.py` 能跑完，且不打印密钥
+- `/api/doctor` 能返回各自测结果，且不打印密钥
 - 面板只监听 `127.0.0.1:18765`
+- 没有 CC Switch 时，面板仍能打开
 - 已登录的 GLM / Kimi / MiniMax 能显示剩余
 - 已登录的 GPT 能显示 5 小时和周剩余
 - 已登录的 Cursor 能显示周期剩余

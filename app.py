@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""本机供应商用量面板。只读 CC Switch 本地库，运行时查询套餐剩余额度。"""
+"""本机供应商用量面板。读取当前电脑上的登录，运行时查询套餐剩余额度。"""
 
 from __future__ import annotations
 
@@ -27,6 +27,7 @@ import uuid
 import webbrowser
 
 import local_os
+import sources
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -232,29 +233,7 @@ def connect_db() -> sqlite3.Connection:
 
 def load_provider_secrets() -> dict[str, dict]:
     """读取查询额度所需的本机配置。返回值不得写入接口响应。"""
-    secrets: dict[str, dict] = {}
-    with connect_db() as con:
-        rows = con.execute(
-            "SELECT id, app_type, settings_config FROM providers"
-        ).fetchall()
-    for row in rows:
-        if row["app_type"] in EXCLUDED_APP_TYPES:
-            continue
-        if row["id"] in EXCLUDED_PROVIDER_IDS:
-            continue
-        group_id = ID_TO_GROUP.get(row["id"])
-        if not group_id:
-            continue
-        try:
-            cfg = json.loads(row["settings_config"] or "{}")
-        except json.JSONDecodeError:
-            continue
-        env = cfg.get("env") or {}
-        token = env.get("ANTHROPIC_AUTH_TOKEN") or env.get("ANTHROPIC_API_KEY")
-        base = env.get("ANTHROPIC_BASE_URL") or ""
-        if token and group_id not in secrets:
-            secrets[group_id] = {"token": token, "base": base}
-    return secrets
+    return sources.load_provider_secrets()
 
 
 def http_json(url: str, token: str, timeout: int = 12) -> dict:
@@ -2518,6 +2497,8 @@ def empty_split() -> dict:
 def split_claude_usage(start: int) -> dict[str, dict]:
     result = {"cursor": empty_split(), "antigravity": empty_split()}
     mapping = {"cursor-desktop": "cursor", "_agy_session": "antigravity"}
+    if not DB_PATH.exists():
+        return result
     with connect_db() as con:
         rows = con.execute(
             """
@@ -2560,10 +2541,12 @@ def collect_usage(range_key: str) -> dict:
     start, label = range_start(range_key)
     grouped = {g["id"]: empty_usage() for g in PROVIDER_GROUPS}
     unknown: dict[str, dict] = {}
+    rows = []
 
-    with connect_db() as con:
-        rows = con.execute(
-            """
+    if DB_PATH.exists():
+        with connect_db() as con:
+            rows = con.execute(
+                """
             SELECT app_type, provider_id,
                    COUNT(*) AS requests,
                    SUM(CASE WHEN status_code BETWEEN 200 AND 299 THEN 1 ELSE 0 END) AS success,
@@ -2575,8 +2558,8 @@ def collect_usage(range_key: str) -> dict:
               AND provider_id NOT IN ('zai', 'zhipu-glm-openclaw')
             GROUP BY app_type, provider_id
             """,
-            (start,),
-        ).fetchall()
+                (start,),
+            ).fetchall()
 
     for row in rows:
         if row["app_type"] in EXCLUDED_APP_TYPES or row["provider_id"] in EXCLUDED_PROVIDER_IDS:
@@ -2937,7 +2920,12 @@ def overview(range_key: str) -> dict:
     usage["advice"] = build_advice(usage, quotas)
     usage["generatedAt"] = local_now().strftime("%Y-%m-%d %H:%M:%S")
     usage["excluded"] = ["OpenClaw"]
-    usage["source"] = "CC Switch 本地记录 + 供应商套餐接口"
+    usage["source"] = "本机登录与供应商套餐接口"
+    usage["projectHint"] = (
+        "本项目主要提供前端和思路。请本地 AI 先按当前电脑自测功能是否正常；"
+        "读不到额度时，按本机实际软件或登录方式补读取。"
+    )
+    usage["secretSources"] = sources.secret_source_summary()
     usage["ratioConfig"] = config
     usage["aihot"] = aihot_overview()
     usage["keepalive"] = keepalive_overview(config, quotas)
@@ -3596,6 +3584,41 @@ class Handler(SimpleHTTPRequestHandler):
             except Exception:
                 self._send_json({"error": "读取配置失败"}, 500)
             return
+        if parsed.path == "/api/doctor":
+            try:
+                secrets = load_provider_secrets()
+                quotas = fetch_quotas()
+                providers = []
+                for group in PROVIDER_GROUPS:
+                    if not group["quota"]:
+                        continue
+                    quota = quotas.get(group["id"]) or {}
+                    providers.append(
+                        {
+                            "id": group["id"],
+                            "available": bool(quota.get("available")),
+                            "error": quota.get("error"),
+                            "secretSource": sources.SOURCE_LABELS.get(
+                                (secrets.get(group["id"]) or {}).get("source") or "",
+                                "本机登录" if group["quota"] in LOCAL_QUOTA_KINDS else "未找到",
+                            ),
+                        }
+                    )
+                self._send_json(
+                    {
+                        "platform": "windows" if local_os.IS_WINDOWS else ("macos" if local_os.IS_MAC else "other"),
+                        "sources": sources.probe_local_sources(),
+                        "secretSources": sources.secret_source_summary(secrets),
+                        "providers": providers,
+                        "hint": (
+                            "先按当前电脑自测。失败时只记录现象，不要打印凭证。"
+                            "本项目主要提供前端和思路。"
+                        ),
+                    }
+                )
+            except Exception:
+                self._send_json({"error": "自测失败"}, 500)
+            return
         if parsed.path == "/api/overview":
             qs = parse_qs(parsed.query)
             range_key = (qs.get("range") or ["7d"])[0]
@@ -3661,6 +3684,8 @@ def serve() -> None:
     server = ThreadingHTTPServer((HOST, PORT), Handler)
     url = f"http://{HOST}:{PORT}/"
     print(f"供应商用量面板已启动：{url}")
+    print("本项目主要提供前端和思路。请本地 AI 先按当前电脑自测功能是否正常。")
+    print("不依赖某一种切换软件。读不到额度时，按本机实际登录方式补读取。")
     print("统计范围不含 OpenClaw。关闭本窗口即停止面板。")
     threading.Thread(target=keepalive_loop, name="keepalive", daemon=True).start()
     threading.Timer(0.4, lambda: webbrowser.open(url)).start()

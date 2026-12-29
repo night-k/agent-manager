@@ -823,6 +823,10 @@ function render(data, saveId) {
   if (!ka.saving && saveId === ka.saveId) renderKeepalive(data.keepalive);
   renderAihot(data.aihot);
   els.meta.textContent = data.generatedAt ? "更新于 " + data.generatedAt : "";
+  if (data.projectHint) {
+    const hint = document.getElementById("project-hint");
+    if (hint) hint.textContent = data.projectHint;
+  }
 
   const notes = [];
   if (!data.providers.some((p) => p.forecast && p.forecast.binding)) {

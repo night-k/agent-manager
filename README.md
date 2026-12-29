@@ -2,12 +2,14 @@
 
 帮助每个人管理自己的 AI 套餐。面板在本机查看各供应商还剩多少额度，以及重置前能不能用完。它读取的是当前电脑上的登录，不会把一个人的额度共享给另一个人。
 
+本项目主要提供前端和思路。每台电脑的软件和登录方式可能不同。运行后请本地 AI 先按当前电脑自测功能是否正常；读不到额度时，按本机实际软件或登录方式补读取。
 
 ## 打开
 
 macOS：双击 `启动用量面板.command`，或运行：
 
 ```bash
+python3 scripts/doctor.py
 python3 app.py
 ```
 
@@ -18,9 +20,9 @@ py -3 scripts/doctor.py
 py -3 app.py
 ```
 
-浏览器会打开 `http://127.0.0.1:18765/`。
+浏览器会打开 `http://127.0.0.1:18765/`。自测接口是 `http://127.0.0.1:18765/api/doctor`。
 
-Windows 方案见 [docs/WINDOWS.md](docs/WINDOWS.md)。后续 AI 先读 [AGENTS.md](AGENTS.md)。
+不依赖某一种切换软件。有 CC Switch、其他软件，或没有软件，都按 [docs/SOURCES.md](docs/SOURCES.md) 读取。Windows 路径见 [docs/WINDOWS.md](docs/WINDOWS.md)。后续 AI 先读 [AGENTS.md](AGENTS.md)。
 
 ## 看什么
 
@@ -37,7 +39,7 @@ GPT 和 Antigravity Gemini 的 5 小时窗口可以保活。默认关闭。打�
 
 ## 给别人用
 
-把仓库发给对方，对方在自己的电脑上启动。每个人看到的都是自己的额度。
+把仓库发给对方，对方在自己的电脑上启动。每个人看到的都是自己的额度。本地 AI 要先自测，再按那台电脑的实际情况补读取。
 
 不要提交这些文件：
 

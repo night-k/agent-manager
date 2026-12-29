@@ -30,6 +30,29 @@ def cc_switch_db() -> Path:
     return home() / ".cc-switch" / "cc-switch.db"
 
 
+def cc_switch_providers_dir() -> Path:
+    return cc_switch_db().parent / "providers"
+
+
+def claude_settings_path() -> Path:
+    return home() / ".claude" / "settings.json"
+
+
+def claude_code_router_config() -> Path:
+    return home() / ".claude-code-router" / "config.json"
+
+
+def claude_desktop_config_path() -> Path:
+    if IS_WINDOWS:
+        appdata = Path(os.environ.get("APPDATA") or (home() / "AppData" / "Roaming"))
+        return appdata / "Claude" / "claude_desktop_config.json"
+    return home() / "Library" / "Application Support" / "Claude" / "claude_desktop_config.json"
+
+
+def codex_config_path() -> Path:
+    return home() / ".codex" / "config.toml"
+
+
 def codex_auth_path() -> Path:
     return home() / ".codex" / "auth.json"
 
