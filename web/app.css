@@ -81,10 +81,17 @@ main {
   padding: 6px 10px;
 }
 .project-hint {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
   color: var(--nv-ink-2);
   background: var(--nv-glass);
   border-color: rgba(255, 255, 255, .85);
 }
+.project-hint[hidden] { display: none; }
+.project-hint span { min-width: 0; }
+.project-hint .nv-btn { flex: none; margin: -4px -6px -4px 0; }
 
 /* ── 玻璃面板 ─────────────────────────── */
 .panel {

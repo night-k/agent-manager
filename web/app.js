@@ -1,4 +1,5 @@
 const state = { loading: false, saving: false, ratioReady: false };
+const PROJECT_HINT_CLOSED_KEY = "agent-manager-project-hint-closed";
 
 const els = {
   meta: document.getElementById("meta"),
@@ -823,10 +824,7 @@ function render(data, saveId) {
   if (!ka.saving && saveId === ka.saveId) renderKeepalive(data.keepalive);
   renderAihot(data.aihot);
   els.meta.textContent = data.generatedAt ? "更新于 " + data.generatedAt : "";
-  if (data.projectHint) {
-    const hint = document.getElementById("project-hint");
-    if (hint) hint.textContent = data.projectHint;
-  }
+  applyProjectHint(data.projectHint);
 
   const notes = [];
   if (!data.providers.some((p) => p.forecast && p.forecast.binding)) {
@@ -907,7 +905,41 @@ async function load() {
   }
 }
 
+function projectHintClosed() {
+  try {
+    return localStorage.getItem(PROJECT_HINT_CLOSED_KEY) === "1";
+  } catch (err) {
+    return false;
+  }
+}
+
+function applyProjectHint(text) {
+  const hint = document.getElementById("project-hint");
+  const label = document.getElementById("project-hint-text");
+  if (!hint) return;
+  if (projectHintClosed()) {
+    hint.hidden = true;
+    return;
+  }
+  hint.hidden = false;
+  if (text && label) label.textContent = text;
+}
+
+function closeProjectHint() {
+  const hint = document.getElementById("project-hint");
+  if (hint) hint.hidden = true;
+  try {
+    localStorage.setItem(PROJECT_HINT_CLOSED_KEY, "1");
+  } catch (err) {
+    /* 关不掉本地记录时，至少先藏起当前这条 */
+  }
+  if (els.refresh) els.refresh.focus();
+}
+
 els.refresh.addEventListener("click", load);
+applyProjectHint();
+const projectHintClose = document.getElementById("project-hint-close");
+if (projectHintClose) projectHintClose.addEventListener("click", closeProjectHint);
 
 function openSettings() {
   els.settingsOverlay.classList.add("is-open");
