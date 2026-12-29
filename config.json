@@ -1,0 +1,85 @@
+{
+  "note": "一个满 5 小时窗口会扣多少周/月额度百分比。保存后立即用于最快耗尽估算。空值表示暂不按该窗口估算。",
+  "plans": {
+    "glm": "",
+    "kimi": "",
+    "minimax": "",
+    "antigravity": "",
+    "claude": ""
+  },
+  "providers": {
+    "glm": {
+      "name": "智谱 GLM",
+      "week": {
+        "fullFiveHourCostPct": 20.0,
+        "source": "官方：满 5 小时扣每周 20%。",
+        "sourceUrl": "https://docs.bigmodel.cn/cn/coding-plan/overview",
+        "confidence": "official"
+      }
+    },
+    "kimi": {
+      "name": "Kimi",
+      "week": {
+        "fullFiveHourCostPct": null,
+        "source": "官方已取消周额度，可自填。",
+        "sourceUrl": "https://www.kimi.com/code/docs/kimi-code/membership.html",
+        "confidence": "official_cancelled"
+      },
+      "month": {
+        "fullFiveHourCostPct": 8.0,
+        "source": "社区实测：满 5 小时约占月额度 8%。",
+        "sourceUrl": "https://linux.do/t/topic/3405450",
+        "confidence": "community"
+      }
+    },
+    "minimax": {
+      "name": "MiniMax",
+      "week": {
+        "fullFiveHourCostPct": 10.0,
+        "source": "官方：满 5 小时扣每周 10%。有加赠请改。",
+        "sourceUrl": "https://mp.weixin.qq.com/s/o4KGGgtp32vRMecOYCbVmA",
+        "confidence": "official_legacy"
+      }
+    },
+    "openai": {
+      "name": "GPT",
+      "week": {
+        "fullFiveHourCostPct": 16.0,
+        "source": "社区实测：满 5 小时约扣每周 16%。",
+        "sourceUrl": "https://www.reddit.com/r/codex/comments/1y9cp9c/codex_plus_5hour_vs_weekly_usage_limits/",
+        "confidence": "community"
+      }
+    },
+    "antigravity": {
+      "name": "Antigravity",
+      "geminiWeek": {
+        "fullFiveHourCostPct": 25.0,
+        "source": "社区口径：满 5 小时扣每周 25%。",
+        "sourceUrl": "https://antigravity.google/docs/plans/",
+        "confidence": "community"
+      },
+      "thirdWeek": {
+        "fullFiveHourCostPct": 50.0,
+        "source": "社区口径：满 5 小时扣每周 50%。",
+        "sourceUrl": "https://wokey.ai/antigravity-limits",
+        "confidence": "community"
+      }
+    }
+  },
+  "keepalive": {
+    "enabled": false,
+    "mode": "chain",
+    "firstStart": "06:00",
+    "stopAt": "02:00",
+    "workStart": "09:00",
+    "reserveHours": 2.0,
+    "gpt": {
+      "enabled": true,
+      "model": "gpt-6-sol"
+    },
+    "gemini": {
+      "enabled": true,
+      "model": "gemini-3.5-flash-lite"
+    }
+  }
+}

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent管理大师</title>
+  <link rel="stylesheet" href="nova.css?v=nova1">
+  <link rel="stylesheet" href="app.css?v=nova14">
+</head>
+<body class="nv-root">
+  <div class="nv-backdrop" aria-hidden="true"><i></i><i></i><i></i></div>
+  <a class="skip" href="#main">跳到主要内容</a>
+  <header class="top">
+    <div class="brand">
+      <h1>Agent管理大师</h1>
+      <p class="meta" id="meta">读取中</p>
+    </div>
+    <div class="toolbar">
+      <span class="countdown" id="countdown" title="自动刷新倒计时">60s</span>
+      <button type="button" class="nv-btn nv-btn-primary nv-btn-sm" id="refresh">刷新</button>
+      <button type="button" class="nv-btn nv-btn-soft nv-btn-icon nv-btn-sm" id="settings-open" aria-label="扣费比例设置" title="扣费比例">
+        <svg class="nv-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <p class="note" id="note" hidden></p>
+
+    <section class="panel compare-panel" aria-labelledby="table-title">
+      <div class="panel-head">
+        <h2 id="table-title">额度概览</h2>
+      </div>
+      <div class="compare-cards" id="compare"></div>
+    </section>
+
+    <section class="panel models-panel" aria-labelledby="cards-title">
+      <div class="panel-head">
+        <h2 id="cards-title">模型详情</h2>
+      </div>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <section class="panel keepalive-panel" aria-labelledby="keepalive-title">
+      <div class="ka-overview">
+        <div class="panel-head keepalive-head">
+          <h2 id="keepalive-title">窗口保活</h2>
+          <span id="keepalive-phase">读取中</span>
+          <span id="ka-notice" role="status"></span>
+        </div>
+        <button type="button" class="nv-btn nv-btn-sm" aria-haspopup="dialog" aria-controls="ka-dialog" id="ka-open" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>
+          </svg>配置
+        </button>
+        <div id="ka-result" aria-live="polite">正在读取排程…</div>
+      </div>
+      <p id="ka-alert" role="status"></p>
+    </section>
+
+    <section class="panel aihot-panel" aria-labelledby="aihot-title">
+      <div class="panel-head">
+        <h2 id="aihot-title">重置监控</h2>
+      </div>
+      <div class="aihot-resets" id="aihot-resets"></div>
+    </section>
+  </main>
+
+  <dialog id="ka-dialog" aria-labelledby="ka-config-title">
+      <form id="keepalive-form" method="post" action="/api/keepalive" aria-labelledby="ka-config-title">
+        <fieldset id="ka-controls" disabled>
+          <div class="ka-dialog-head">
+            <h2 id="ka-config-title">窗口保活配置</h2>
+            <label class="nv-switch ka-toggle">启用保活<input id="ka-enabled" name="enabled" role="switch" type="checkbox" aria-describedby="ka-hint"><i></i></label>
+            <button type="button" id="ka-close" class="nv-btn nv-btn-icon nv-btn-sm" aria-label="关闭配置" autofocus>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>
+            </button>
+          </div>
+
+          <div id="ka-sim" aria-live="polite" aria-atomic="true">正在读取排程…</div>
+
+          <div class="ka-settings">
+            <div class="ka-schedule">
+              <div class="ka-row">
+                <h3>时间设置</h3>
+                <div class="ka-modes" role="radiogroup" aria-label="保活模式">
+                  <label><input id="ka-mode-chain" name="mode" type="radio" value="chain"><span>到期自动续开</span></label>
+                  <label><input id="ka-mode-once" name="mode" type="radio" value="once"><span>只开首轮</span></label>
+                </div>
+              </div>
+              <div class="ka-fields">
+                <label>上班时间<input id="ka-work" name="workStart" type="time" required></label>
+                <label>上班时预留
+                  <select class="nv-input" id="ka-reserve" name="reserveHours" required>
+                    <option value="0">0 小时</option>
+                    <option value="0.5">0.5 小时</option>
+                    <option value="1">1 小时</option>
+                    <option value="1.5">1.5 小时</option>
+                    <option value="2">2 小时</option>
+                    <option value="2.5">2.5 小时</option>
+                    <option value="3">3 小时</option>
+                    <option value="3.5">3.5 小时</option>
+                    <option value="4">4 小时</option>
+                    <option value="4.5">4.5 小时</option>
+                  </select>
+                </label>
+                <div>
+                  <div class="ka-first-label"><label for="ka-first">首轮开始</label><button id="ka-suggest" type="button" title="按上班时间和预留时长推算首轮开始时间">推算</button></div>
+                  <input id="ka-first" name="firstStart" type="time" required>
+                </div>
+                <label>停止开窗<input id="ka-stop" name="stopAt" type="time" required></label>
+              </div>
+              <p class="ka-help">调整上班时间或预留时长会自动推算首轮，也可手动修改。</p>
+            </div>
+            <div class="ka-providers">
+              <h3>保活模型</h3>
+              <div class="ka-models">
+                <div class="ka-provider">
+                  <label class="nv-check"><input id="ka-gpt" name="gptEnabled" type="checkbox"><span></span><img src="icons/openai.png" alt="">GPT</label>
+                  <input id="ka-gpt-model" name="gptModel" aria-label="GPT 模型" type="text" maxlength="64" placeholder="使用默认模型" autocomplete="off" spellcheck="false">
+                  <p class="ka-live" id="ka-gpt-live"></p>
+                </div>
+                <div class="ka-provider">
+                  <label class="nv-check"><input id="ka-gemini" name="geminiEnabled" type="checkbox"><span></span><img src="icons/gemini.svg" alt="">Gemini</label>
+                  <input id="ka-gemini-model" name="geminiModel" aria-label="Gemini 模型" type="text" maxlength="64" placeholder="使用默认模型" list="ka-gemini-models" autocomplete="off" spellcheck="false">
+                  <datalist id="ka-gemini-models"></datalist>
+                  <p class="ka-live" id="ka-gemini-live"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ka-actions">
+            <p id="ka-hint">模拟不消耗额度。启用并保存后，开窗会发送真实请求并消耗额度。</p>
+            <p id="keepalive-status" role="status"></p>
+            <button type="button" class="nv-btn nv-btn-sm" id="ka-revert" hidden>撤销更改</button>
+            <button type="button" class="nv-btn nv-btn-sm" id="ka-simulate">重新模拟</button>
+            <button type="submit" class="nv-btn nv-btn-primary nv-btn-sm" id="ka-save" disabled>保存设置</button>
+          </div>
+        </fieldset>
+      </form>
+  </dialog>
+
+  <div class="nv-overlay" id="settings-overlay">
+    <div class="nv-modal" role="dialog" aria-modal="true" aria-labelledby="ratio-title">
+      <div class="nv-modal-head">
+        <h3 id="ratio-title">扣费比例</h3>
+        <button type="button" class="nv-btn nv-btn-icon nv-btn-sm" id="settings-close" aria-label="关闭">
+          <svg class="nv-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="nv-modal-body">
+        <p class="settings-lead">满 5h 扣多少周/月 %。空着则不估算。</p>
+        <form id="ratio-form" class="ratio-form" method="post" action="/api/config" aria-labelledby="ratio-title">
+          <div class="ratio-grid" id="ratio-fields"></div>
+          <h4 class="settings-sub">套餐名</h4>
+          <p class="settings-lead">接口不返回套餐名，填了才在卡片上显示。空着则不显示。</p>
+          <div class="ratio-grid" id="plan-fields"></div>
+        </form>
+      </div>
+      <div class="nv-modal-foot">
+        <p class="ratio-status" id="ratio-status" role="status" aria-live="polite"></p>
+        <button type="submit" form="ratio-form" class="nv-btn nv-btn-primary nv-btn-sm" id="ratio-save">保存</button>
+      </div>
+    </div>
+  </div>
+  <script src="nova.js?v=nova1"></script>
+  <script src="app.js?v=nova21"></script>
+</body>
+</html>
